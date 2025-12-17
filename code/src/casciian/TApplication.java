@@ -14,10 +14,24 @@
  */
 package casciian;
 
-import java.io.File;
+import static casciian.TCommand.cmAbort;
+import static casciian.TCommand.cmCascade;
+import static casciian.TCommand.cmClear;
+import static casciian.TCommand.cmCloseAll;
+import static casciian.TCommand.cmCopy;
+import static casciian.TCommand.cmCut;
+import static casciian.TCommand.cmExit;
+import static casciian.TCommand.cmHelp;
+import static casciian.TCommand.cmMenu;
+import static casciian.TCommand.cmPaste;
+import static casciian.TCommand.cmShell;
+import static casciian.TCommand.cmTextCursorGlint;
+import static casciian.TCommand.cmTile;
+import static casciian.TKeypress.kbF1;
+
 import java.io.FileInputStream;
-import java.io.InputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.Reader;
@@ -62,8 +76,6 @@ import casciian.help.Topic;
 import casciian.menu.TMenu;
 import casciian.menu.TMenuItem;
 import casciian.menu.TSubMenu;
-import static casciian.TCommand.*;
-import static casciian.TKeypress.*;
 
 /**
  * TApplication is the main driver class for a full Text User Interface
@@ -2601,12 +2613,20 @@ public class TApplication implements Runnable {
 
         // Recreate the shadow effect by blending a black rectangle over just
         // the shadow region.
+        final int shadowWidth = window.getTheme().getWindowShadowWidth();
+        final int shadowHeight = window.getTheme().getWindowShadowHeight();
+        if ((shadowWidth <= 0) || (shadowHeight <= 0)) {
+            return;
+        }
         final int shadowOpacity = 30;
         final int shadowAlpha = shadowOpacity * window.getAlpha() / 100;
-        screen.blendRectangle(windowX + windowWidth, windowY + 1,
-            2, windowHeight - 1, 0x000000, shadowAlpha);
-        screen.blendRectangle(windowX + 2, windowY + windowHeight,
-            windowWidth, 1, 0x000000, shadowAlpha);
+        final int sideHeight = Math.max(0, windowHeight - shadowHeight);
+        if (sideHeight > 0) {
+            screen.blendRectangle(windowX + windowWidth, windowY + shadowHeight,
+                shadowWidth, sideHeight, 0x000000, shadowAlpha);
+        }
+        screen.blendRectangle(windowX + shadowWidth, windowY + windowHeight,
+            windowWidth, shadowHeight, 0x000000, shadowAlpha);
     }
 
     /**

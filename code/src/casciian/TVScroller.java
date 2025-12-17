@@ -203,10 +203,10 @@ public class TVScroller extends TWidget {
 
         // Place the box
         if (bottomValue > topValue) {
-            vLineXY(0, 1, getHeight() - 2, GraphicsChars.CP437[0xB1], barColor);
+            vLineXY(0, 1, getHeight() - 2, getTheme().getBackgroundCharacterMedium(), barColor);
             putCharXY(0, boxPosition(), GraphicsChars.BOX, arrowColor);
         } else {
-            vLineXY(0, 1, getHeight() - 2, GraphicsChars.HATCH, barColor);
+            vLineXY(0, 1, getHeight() - 2, getTheme().getBackgroundCharacter(), barColor);
         }
     }
 

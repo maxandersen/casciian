@@ -475,6 +475,49 @@ public interface Screen {
         final int right, final int bottom);
 
     /**
+     * Set the width (in character cells) of the box drop shadow.
+     *
+     * <p>A value of 0 disables shadows.</p>
+     *
+     * @param shadowWidth width in cells
+     */
+    public default void setBoxShadowWidth(final int shadowWidth) {
+        // Default implementation does nothing.
+    }
+
+    /**
+     * Set the width/height (in character cells) of the box drop shadow.
+     *
+     * <p>If either value is 0, shadows are disabled.</p>
+     *
+     * @param shadowWidth width in cells
+     * @param shadowHeight height in cells
+     */
+    public default void setBoxShadowSize(final int shadowWidth,
+        final int shadowHeight) {
+
+        setBoxShadowWidth(shadowWidth);
+    }
+
+    /**
+     * Get the width (in character cells) of the box drop shadow.
+     *
+     * @return width in cells
+     */
+    public default int getBoxShadowWidth() {
+        return 2;
+    }
+
+    /**
+     * Get the height (in character cells) of the box drop shadow.
+     *
+     * @return height in cells
+     */
+    public default int getBoxShadowHeight() {
+        return 1;
+    }
+
+    /**
      * Clear the physical screen.
      */
     public void clearPhysical();

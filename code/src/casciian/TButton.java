@@ -76,7 +76,7 @@ public class TButton extends TWidget {
     /**
      * If true, suppress the button shadow.
      */
-    private boolean noButtonShadow = false;
+    private boolean noButtonShadow = !getTheme().buttonShadow();
 
     /**
      * The style of button to draw.

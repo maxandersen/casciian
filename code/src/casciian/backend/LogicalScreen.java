@@ -19,9 +19,8 @@ import casciian.bits.BorderStyle;
 import casciian.bits.Cell;
 import casciian.bits.CellAttributes;
 import casciian.bits.CellTransform;
-import casciian.bits.ComplexCell;
 import casciian.bits.Clipboard;
-import casciian.bits.GraphicsChars;
+import casciian.bits.ComplexCell;
 import casciian.bits.ImageUtils;
 import casciian.bits.StringUtils;
 
@@ -225,6 +224,18 @@ public class LogicalScreen implements Screen {
      * Cursor Y position if visible.
      */
     protected int cursorY;
+
+    /**
+     * Width (in character cells) of the drop shadow drawn for boxes/windows.
+     * Set to 0 to disable.
+     */
+    private int boxShadowWidth = 2;
+
+    /**
+     * Height (in character cells) of the drop shadow drawn for boxes/windows.
+     * Set to 0 to disable.
+     */
+    private int boxShadowHeight = 1;
 
     // ------------------------------------------------------------------------
     // Constructors -----------------------------------------------------------
@@ -1214,6 +1225,10 @@ public class LogicalScreen implements Screen {
     public final void drawBoxShadow(final int left, final int top,
         final int right, final int bottom) {
 
+        if ((boxShadowWidth <= 0) || (boxShadowHeight <= 0)) {
+            return;
+        }
+
         int boxTop = top;
         int boxLeft = left;
         int boxWidth = right - left;
@@ -1229,33 +1244,80 @@ public class LogicalScreen implements Screen {
         clipBottom = height - offsetY;
 
         for (int i = 0; i < boxHeight; i++) {
-            Cell cell = getCharXY(offsetX + boxLeft + boxWidth,
-                offsetY + boxTop + 1 + i);
-            if (cell.getWidth() == Cell.Width.SINGLE) {
-                putAttrXY(boxLeft + boxWidth, boxTop + 1 + i, shadowAttr);
-            } else {
-                putCharXY(boxLeft + boxWidth, boxTop + 1 + i, ' ', shadowAttr);
-            }
-            cell = getCharXY(offsetX + boxLeft + boxWidth + 1,
-                offsetY + boxTop + 1 + i);
-            if (cell.getWidth() == Cell.Width.SINGLE) {
-                putAttrXY(boxLeft + boxWidth + 1, boxTop + 1 + i, shadowAttr);
-            } else {
-                putCharXY(boxLeft + boxWidth + 1, boxTop + 1 + i, ' ',
-                    shadowAttr);
+            for (int dx = 0; dx < boxShadowWidth; dx++) {
+                Cell cell = getCharXY(offsetX + boxLeft + boxWidth + dx,
+                    offsetY + boxTop + boxShadowHeight + i);
+                if (cell.getWidth() == Cell.Width.SINGLE) {
+                    putAttrXY(boxLeft + boxWidth + dx,
+                        boxTop + boxShadowHeight + i,
+                        shadowAttr);
+                } else {
+                    putCharXY(boxLeft + boxWidth + dx,
+                        boxTop + boxShadowHeight + i, ' ',
+                        shadowAttr);
+                }
             }
         }
-        for (int i = 0; i < boxWidth; i++) {
-            Cell cell = getCharXY(offsetX + boxLeft + 2 + i,
-                offsetY + boxTop + boxHeight);
-            if (cell.getWidth() == Cell.Width.SINGLE) {
-                putAttrXY(boxLeft + 2 + i, boxTop + boxHeight, shadowAttr);
-            } else {
-                putCharXY(boxLeft + 2 + i, boxTop + boxHeight, ' ', shadowAttr);
+        for (int dy = 0; dy < boxShadowHeight; dy++) {
+            for (int i = 0; i < boxWidth; i++) {
+                Cell cell = getCharXY(offsetX + boxLeft + boxShadowWidth + i,
+                    offsetY + boxTop + boxHeight + dy);
+                if (cell.getWidth() == Cell.Width.SINGLE) {
+                    putAttrXY(boxLeft + boxShadowWidth + i,
+                        boxTop + boxHeight + dy, shadowAttr);
+                } else {
+                    putCharXY(boxLeft + boxShadowWidth + i,
+                        boxTop + boxHeight + dy, ' ', shadowAttr);
+                }
             }
         }
         clipRight = oldClipRight;
         clipBottom = oldClipBottom;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setBoxShadowWidth(final int shadowWidth) {
+        if (shadowWidth < 0) {
+            throw new IllegalArgumentException("shadowWidth cannot be negative");
+        }
+        this.boxShadowWidth = shadowWidth;
+        this.boxShadowHeight = shadowWidth;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setBoxShadowSize(final int shadowWidth,
+        final int shadowHeight) {
+
+        if (shadowWidth < 0) {
+            throw new IllegalArgumentException("shadowWidth cannot be negative");
+        }
+        if (shadowHeight < 0) {
+            throw new IllegalArgumentException("shadowHeight cannot be negative");
+        }
+        this.boxShadowWidth = shadowWidth;
+        this.boxShadowHeight = shadowHeight;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getBoxShadowWidth() {
+        return boxShadowWidth;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getBoxShadowHeight() {
+        return boxShadowHeight;
     }
 
     /**

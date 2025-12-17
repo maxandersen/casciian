@@ -103,6 +103,41 @@ public final class GraphicsChars {
     public static final char HATCH                      = CP437[0xB0];
 
     /**
+     * ' ' (empty background fill)
+     */
+    public static final char BACKGROUND_FILL_EMPTY      = ' ';
+
+    /**
+     * ░ (light background fill)
+     */
+    public static final char BACKGROUND_FILL_LIGHT      = CP437[0xB0];
+
+    /**
+     * ▒ (medium background fill)
+     */
+    public static final char BACKGROUND_FILL_MEDIUM     = CP437[0xB1];
+
+    /**
+     * ▓ (dark background fill)
+     */
+    public static final char BACKGROUND_FILL_DARK       = CP437[0xB2];
+
+    /**
+     * ░
+     */
+    public static final char HATCH_LIGHT                = CP437[0xB0];
+
+    /**
+     * ▒
+     */
+    public static final char HATCH_MEDIUM               = CP437[0xB1];
+
+    /**
+     * ▓
+     */
+    public static final char HATCH_DARK                 = CP437[0xB2];
+
+    /**
      * ═
      */
     public static final char DOUBLE_BAR                 = CP437[0xCD];

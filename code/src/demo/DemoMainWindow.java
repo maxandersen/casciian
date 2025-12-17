@@ -14,11 +14,18 @@
  */
 package demo;
 
+import static casciian.TCommand.cmExit;
+import static casciian.TCommand.cmHelp;
+import static casciian.TCommand.cmOpen;
+import static casciian.TCommand.cmShell;
+import static casciian.TKeypress.kbF1;
+import static casciian.TKeypress.kbF10;
+import static casciian.TKeypress.kbF2;
+import static casciian.TKeypress.kbF3;
+
 import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
 
 import casciian.TAction;
@@ -31,15 +38,12 @@ import casciian.TLabel;
 import casciian.TProgressBar;
 import casciian.TTableWindow;
 import casciian.TTimer;
-import casciian.TWidget;
 import casciian.TWindow;
 import casciian.effect.GradientCellTransform;
 import casciian.effect.MouseGlowCellTransform;
 import casciian.event.TCommandEvent;
 import casciian.layout.StretchLayoutManager;
 import casciian.menu.TMenuItem;
-import static casciian.TCommand.*;
-import static casciian.TKeypress.*;
 
 /**
  * This is the main "demo" application window.  It makes use of the TTimer,
@@ -286,7 +290,7 @@ public class DemoMainWindow extends TWindow {
         progressBar2 = addProgressBar(col + 13, row, 12, 0, true);
         progressBar2.setLeftBorderChar('\u255e');
         progressBar2.setRightBorderChar('\u2561');
-        progressBar2.setCompletedChar('\u2592');
+        progressBar2.setCompletedChar(casciian.bits.GraphicsChars.HATCH_MEDIUM);
         progressBar2.setRemainingChar('\u2550');
         row += 2;
         timer2 = getApplication().addTimer(125, true,
@@ -302,20 +306,6 @@ public class DemoMainWindow extends TWindow {
                 }
             }
         );
-
-        if (false) {
-            addButton("Exception", col, row + 3,
-                new TAction() {
-                    public void DO() {
-                        try {
-                            throw new RuntimeException("FUBAR'd!");
-                        } catch (Exception e) {
-                            new casciian.TExceptionDialog(getApplication(), e);
-                        }
-                    }
-                }
-            );
-        }
 
         activate(first);
 

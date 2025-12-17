@@ -35,7 +35,7 @@ public class TField extends TWidget implements EditMenuUser {
     /**
      * Background character for unfilled-in text.
      */
-    protected int backgroundChar = GraphicsChars.HATCH;
+    protected int backgroundChar = getTheme().getBackgroundCharacter();
 
     /**
      * Field text.

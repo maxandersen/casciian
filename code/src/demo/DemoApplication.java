@@ -14,9 +14,11 @@
  */
 package demo;
 
+import static casciian.TKeypress.kbEsc;
+
 import java.io.File;
-import java.io.InputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.Reader;
@@ -31,13 +33,12 @@ import casciian.TEditColorThemeWindow;
 import casciian.TEditorWindow;
 import casciian.TWidget;
 import casciian.TWindow;
-import casciian.bits.BorderStyle;
+import casciian.backend.Backend;
 import casciian.backend.ECMA48Terminal;
 import casciian.event.TMenuEvent;
 import casciian.menu.TMenu;
 import casciian.menu.TMenuItem;
 import casciian.menu.TSubMenu;
-import casciian.backend.Backend;
 
 /**
  * The demo application itself.
@@ -136,14 +137,16 @@ public class DemoApplication extends TApplication {
     @SuppressWarnings("this-escape")
     public DemoApplication(final BackendType backendType) throws Exception {
         super(backendType);
+        setAnimations(false);
+        getTheme().setCleanTheme();
         addAllWidgets();
         getBackend().setTitle(i18n.getString("applicationTitle"));
 
         // Use custom theme by default.
-        onMenu(new TMenuEvent(getBackend(), 10003));
+        //onMenu(new TMenuEvent(getBackend(), 10003));
 
-        // Use window gradients by default.
-        getMenuItem(10010).setChecked(true);
+        // Do not use window gradients by default.
+        getMenuItem(10010).setChecked(false);
         onMenu(new TMenuEvent(getBackend(), 10010));
     }
 
@@ -463,6 +466,8 @@ public class DemoApplication extends TApplication {
 
         addTableMenu();
         addWindowMenu();
+        // Global accelerator: ESC closes the active window.
+        getMenuItem(TMenu.MID_WINDOW_CLOSE).setKey(kbEsc);
         addHelpMenu();
     }
 

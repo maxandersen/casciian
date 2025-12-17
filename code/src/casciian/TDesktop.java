@@ -194,7 +194,7 @@ public class TDesktop extends TWindow {
     @Override
     public void draw() {
         CellAttributes background = getTheme().getColor("tdesktop.background");
-        putAll(GraphicsChars.HATCH, background);
+        putAll(getTheme().getBackgroundCharacter(), background);
 
         /*
         // For debugging, let's see where the desktop bounds really are.

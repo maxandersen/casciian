@@ -14,6 +14,27 @@
  */
 package casciian;
 
+import static casciian.TCommand.cmWindowClose;
+import static casciian.TCommand.cmWindowMove;
+import static casciian.TCommand.cmWindowNext;
+import static casciian.TCommand.cmWindowPrevious;
+import static casciian.TCommand.cmWindowZoom;
+import static casciian.TKeypress.kbCtrlF5;
+import static casciian.TKeypress.kbCtrlW;
+import static casciian.TKeypress.kbDown;
+import static casciian.TKeypress.kbEnter;
+import static casciian.TKeypress.kbEsc;
+import static casciian.TKeypress.kbF5;
+import static casciian.TKeypress.kbF6;
+import static casciian.TKeypress.kbLeft;
+import static casciian.TKeypress.kbRight;
+import static casciian.TKeypress.kbShiftDown;
+import static casciian.TKeypress.kbShiftF6;
+import static casciian.TKeypress.kbShiftLeft;
+import static casciian.TKeypress.kbShiftRight;
+import static casciian.TKeypress.kbShiftUp;
+import static casciian.TKeypress.kbUp;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,8 +51,6 @@ import casciian.event.TMenuEvent;
 import casciian.event.TMouseEvent;
 import casciian.event.TResizeEvent;
 import casciian.menu.TMenu;
-import static casciian.TCommand.*;
-import static casciian.TKeypress.*;
 
 /**
  * TWindow is the top-level container and drawing surface for other widgets.
@@ -993,8 +1012,12 @@ public class TWindow extends TWidget {
         CellAttributes border = getBorder();
         CellAttributes background = getBackground();
         BorderStyle borderStyle = getBorderStyle();
+        final int shadowWidth = getTheme().getWindowShadowWidth();
+        final int shadowHeight = getTheme().getWindowShadowHeight();
+        getScreen().setBoxShadowSize(shadowWidth, shadowHeight);
         drawBox(0, 0, getWidth(), getHeight(), border, background, borderStyle,
-            !getApplication().hasTranslucence());
+            (!getApplication().hasTranslucence()
+                && (shadowWidth > 0) && (shadowHeight > 0)));
 
         if ((title != null) && (title.length() > 0)) {
             // Draw the title
@@ -1701,7 +1724,7 @@ public class TWindow extends TWidget {
     public void setBorderStyleForeground(final String borderStyle) {
         if (borderStyle == null) {
             String style = System.getProperty("casciian.TWindow.borderStyleForeground",
-                "double");
+                "round");
             borderStyleActive = BorderStyle.getStyle(style);
         } else if (borderStyle.equals("default")) {
             borderStyleActive = BorderStyle.DOUBLE;

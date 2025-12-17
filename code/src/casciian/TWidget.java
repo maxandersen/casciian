@@ -14,6 +14,16 @@
  */
 package casciian;
 
+import static casciian.TKeypress.kbBackTab;
+import static casciian.TKeypress.kbDown;
+import static casciian.TKeypress.kbEnter;
+import static casciian.TKeypress.kbLeft;
+import static casciian.TKeypress.kbRight;
+import static casciian.TKeypress.kbShiftTab;
+import static casciian.TKeypress.kbSpace;
+import static casciian.TKeypress.kbTab;
+import static casciian.TKeypress.kbUp;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +36,7 @@ import casciian.bits.CellAttributes;
 import casciian.bits.CellTransform;
 import casciian.bits.Clipboard;
 import casciian.bits.ColorTheme;
+import casciian.bits.GraphicsChars;
 import casciian.event.TCommandEvent;
 import casciian.event.TInputEvent;
 import casciian.event.TKeypressEvent;
@@ -34,7 +45,6 @@ import casciian.event.TMouseEvent;
 import casciian.event.TResizeEvent;
 import casciian.layout.LayoutManager;
 import casciian.menu.TMenu;
-import static casciian.TKeypress.*;
 
 /**
  * TWidget is the base class of all objects that can be drawn on screen or
@@ -1410,7 +1420,7 @@ public abstract class TWidget implements Comparable<TWidget> {
 
         this.mouseStyle = styleLower;
     }
-
+    
     /**
      * Get the global color theme.
      *

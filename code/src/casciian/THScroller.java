@@ -207,10 +207,10 @@ public class THScroller extends TWidget {
 
         // Place the box
         if (rightValue > leftValue) {
-            hLineXY(1, 0, getWidth() - 2, GraphicsChars.CP437[0xB1], barColor);
+            hLineXY(1, 0, getWidth() - 2, getTheme().getBackgroundCharacterMedium(), barColor);
             putCharXY(boxPosition(), 0, GraphicsChars.BOX, arrowColor);
         } else {
-            hLineXY(1, 0, getWidth() - 2, GraphicsChars.HATCH, barColor);
+            hLineXY(1, 0, getWidth() - 2, getTheme().getBackgroundCharacter(), barColor);
         }
 
     }

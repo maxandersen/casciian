@@ -27,8 +27,11 @@ import java.util.StringTokenizer;
 import java.util.TreeMap;
 
 /**
- * ColorTheme is a collection of colors keyed by string.  A default theme is
- * also provided that matches the blue-and-white theme used by Turbo Vision.
+ * ColorTheme is a collection of colors keyed by string.
+ *
+ * <p>The default theme is the "clean" Charm-like scheme (see
+ * {@link #setCleanTheme()}). The classic Borland/TurboVision-like palette is
+ * available via {@link #setDefaultTheme()}.</p>
  */
 public class ColorTheme {
 
@@ -37,9 +40,103 @@ public class ColorTheme {
     // ------------------------------------------------------------------------
 
     /**
+     * Which set of characters the theme should return for background fill.
+     */
+    public enum BackgroundCharacterSet {
+        /**
+         * Background defaults to a hatch (light shade), i.e. GraphicsChars.HATCH.
+         */
+        HATCH {
+            @Override
+            public char background() {
+                return GraphicsChars.HATCH_LIGHT;
+            }
+
+            @Override
+            public char light() {
+                return GraphicsChars.HATCH_LIGHT;
+            }
+
+            @Override
+            public char medium() {
+                return GraphicsChars.HATCH_MEDIUM;
+            }
+
+            @Override
+            public char dark() {
+                return GraphicsChars.HATCH_DARK;
+            }
+        },
+
+        /**
+         * Background defaults to empty space. Light/medium/dark are available
+         * as shade glyphs.
+         */
+        FILL {
+            @Override
+            public char background() {
+                return GraphicsChars.BACKGROUND_FILL_EMPTY;
+            }
+
+            @Override
+            public char light() {
+                return GraphicsChars.BACKGROUND_FILL_LIGHT;
+            }
+
+            @Override
+            public char medium() {
+                return GraphicsChars.BACKGROUND_FILL_MEDIUM;
+            }
+
+            @Override
+            public char dark() {
+                return GraphicsChars.BACKGROUND_FILL_DARK;
+            }
+        };
+
+        /**
+         * @return the character used to draw the background (default fill)
+         */
+        public abstract char background();
+
+        /**
+         * @return the character used to draw the background, light shade
+         */
+        public abstract char light();
+
+        /**
+         * @return the character used to draw the background, medium shade
+         */
+        public abstract char medium();
+
+        /**
+         * @return the character used to draw the background, dark shade
+         */
+        public abstract char dark();
+    }
+
+    /**
      * The current theme colors.
      */
     private SortedMap<String, CellAttributes> colors;
+
+    /**
+     * Which set of characters to use for the background fill methods.
+     */
+    private BackgroundCharacterSet backgroundCharacterSet =
+        BackgroundCharacterSet.FILL;
+
+    /**
+     * Width (in character cells) of the drop shadow drawn for windows/boxes.
+     * Set to 0 to disable shadows entirely.
+     */
+    private int windowShadowWidth = 0;
+
+    /**
+     * Height (in character cells) of the drop shadow drawn for windows/boxes.
+     * Set to 0 to disable shadows entirely.
+     */
+    private int windowShadowHeight = windowShadowWidth;
 
     // ------------------------------------------------------------------------
     // Constructors -----------------------------------------------------------
@@ -51,12 +148,124 @@ public class ColorTheme {
     @SuppressWarnings("this-escape")
     public ColorTheme() {
         colors = new TreeMap<String, CellAttributes>();
-        setDefaultTheme();
+        setCleanTheme();
     }
 
     // ------------------------------------------------------------------------
     // ColorTheme -------------------------------------------------------------
     // ------------------------------------------------------------------------
+
+    /**
+     * 
+     * @return the character used to draw the background
+     */
+    public final char getBackgroundCharacter() {
+        return backgroundCharacterSet.background();
+    }
+
+    /**
+     *
+     * @return the character used to draw the background, light shade
+     */
+    public char getBackgroundCharacterLight() {
+        return backgroundCharacterSet.light();
+    }
+
+    /**
+     *
+     * @return the character used to draw the background, medium shade
+     */
+    public char getBackgroundCharacterMedium() {
+        return backgroundCharacterSet.medium();
+    }
+
+    /**
+     *
+     * @return the character used to draw the background, dark shade
+     */
+    public char getBackgroundCharacterDark() {
+        return backgroundCharacterSet.dark();
+    }
+
+    /**
+     * Set which background character set the theme should use.
+     *
+     * <p>In {@link BackgroundCharacterSet#HATCH} mode, the "background
+     * character" is a visible hatch (light shade). In
+     * {@link BackgroundCharacterSet#FILL} mode, the "background character" is
+     * empty space.</p>
+     *
+     * @param backgroundCharacterSet which set to use
+     */
+    public void setBackgroundCharacterSet(
+        final BackgroundCharacterSet backgroundCharacterSet) {
+
+        if (backgroundCharacterSet == null) {
+            throw new IllegalArgumentException("backgroundCharacterSet cannot be null");
+        }
+        this.backgroundCharacterSet = backgroundCharacterSet;
+    }
+
+    /**
+     * Get which background character set the theme uses.
+     *
+     * @return the current background character set
+     */
+    public BackgroundCharacterSet getBackgroundCharacterSet() {
+        return backgroundCharacterSet;
+    }
+
+    /**
+     * Set the drop-shadow width (in cells) used by windows/boxes.
+     *
+     * @param windowShadowWidth width in cells, 0 disables shadows
+     */
+    public void setWindowShadowWidth(final int windowShadowWidth) {
+        if (windowShadowWidth < 0) {
+            throw new IllegalArgumentException("windowShadowWidth cannot be negative");
+        }
+        this.windowShadowWidth = windowShadowWidth;
+        this.windowShadowHeight = windowShadowWidth;
+    }
+
+    /**
+     * Get the drop-shadow width (in cells) used by windows/boxes.
+     *
+     * @return width in cells, 0 disables shadows
+     */
+    public int getWindowShadowWidth() {
+        return windowShadowWidth;
+    }
+
+    /**
+     * Set the drop-shadow height (in cells) used by windows/boxes.
+     *
+     * @param windowShadowHeight height in cells, 0 disables shadows
+     */
+    public void setWindowShadowHeight(final int windowShadowHeight) {
+        if (windowShadowHeight < 0) {
+            throw new IllegalArgumentException("windowShadowHeight cannot be negative");
+        }
+        this.windowShadowHeight = windowShadowHeight;
+    }
+
+    /**
+     * Get the drop-shadow height (in cells) used by windows/boxes.
+     *
+     * @return height in cells, 0 disables shadows
+     */
+    public int getWindowShadowHeight() {
+        return windowShadowHeight;
+    }
+
+    /**
+     * Convenience: set both shadow width and height together.
+     *
+     * @param size size in cells, 0 disables shadows
+     */
+    public void setWindowShadowSize(final int size) {
+        setWindowShadowWidth(size);
+    }
 
     /**
      * Retrieve the CellAttributes for a named theme color.
@@ -90,6 +299,37 @@ public class ColorTheme {
      */
     public void setColor(final String name, final CellAttributes color) {
         colors.put(name, color);
+    }
+
+    /**
+     * Convenience helper to create a RGB CellAttributes instance.
+     *
+     * @param foreRgb foreground color as 0xRRGGBB
+     * @param backRgb background color as 0xRRGGBB
+     * @param bold bold flag
+     * @return a new CellAttributes instance
+     */
+    private CellAttributes makeColorRGB(final int foreRgb, final int backRgb,
+        final boolean bold) {
+
+        final CellAttributes color = new CellAttributes();
+        color.setForeColorRGB(foreRgb);
+        color.setBackColorRGB(backRgb);
+        color.setBold(bold);
+        return color;
+    }
+
+    /**
+     * Convenience helper to assign the same attributes to multiple theme keys.
+     * Each key receives its own copy.
+     *
+     * @param color the attributes to copy
+     * @param keys the theme keys to set
+     */
+    private void setColors(final CellAttributes color, final String... keys) {
+        for (String key: keys) {
+            colors.put(key, new CellAttributes(color));
+        }
     }
 
     /**
@@ -241,6 +481,7 @@ public class ColorTheme {
      * Sets to defaults that resemble the Borland IDE colors.
      */
     public void setDefaultTheme() {
+        colors.clear();
         CellAttributes color;
 
         // TWindow border
@@ -748,6 +989,253 @@ public class ColorTheme {
         color.setBackColor(Color.CYAN);
         color.setBold(true);
         colors.put("thelpwindow.link.active", color);
+    }
+    /**
+     * Sets to defaults that is clean.
+     */
+    public void setCleanTheme() {
+        colors.clear();
+        // --------------------------------------------------------------------
+        // Windows / desktop ---------------------------------------------------
+        // --------------------------------------------------------------------
+
+        // Charm-ish palette (dark base + magenta/cyan accents)
+        final int bg = 0x0B0F19;
+        final int surface = 0x111827;
+        final int surface2 = 0x1F2937;
+        final int fg = 0xE5E7EB;
+        final int fgMuted = 0x9CA3AF;
+        final int pink = 0xFF5C8A;
+        final int cyan = 0x5FD7FF;
+        final int purple = 0xA78BFA;
+        final int green = 0x34D399;
+        final int red = 0xFB7185;
+        final int yellow = 0xFBBF24;
+
+        final CellAttributes twBorder = makeColorRGB(cyan, surface, true);
+        final CellAttributes twBorderInactive = makeColorRGB(fgMuted, surface, false);
+        final CellAttributes twBackground = makeColorRGB(fg, surface, false);
+        final CellAttributes twBorderModal = makeColorRGB(pink, surface2, true);
+        final CellAttributes twBorderModalInactive = makeColorRGB(fgMuted, surface2, false);
+        final CellAttributes twBackgroundModal = makeColorRGB(fg, surface2, false);
+        final CellAttributes twBorderWindowmoveModal = makeColorRGB(purple, surface2, true);
+        final CellAttributes twBorderWindowmove = makeColorRGB(purple, surface, true);
+        final CellAttributes twBackgroundWindowmove = makeColorRGB(fg, surface, false);
+
+        setColors(twBorder, "twindow.border");
+        setColors(twBorderInactive, "twindow.border.inactive");
+        setColors(twBackground, "twindow.background", "twindow.background.inactive");
+        setColors(twBorderModal, "twindow.border.modal");
+        setColors(twBorderModalInactive, "twindow.border.modal.inactive");
+        setColors(twBackgroundModal, "twindow.background.modal", "twindow.background.modal.inactive");
+        setColors(twBorderWindowmoveModal, "twindow.border.modal.windowmove");
+        setColors(twBorderWindowmove, "twindow.border.windowmove");
+        setColors(twBackgroundWindowmove, "twindow.background.windowmove");
+
+        final CellAttributes desktopBackground = makeColorRGB(fgMuted, bg, false);
+        setColors(desktopBackground, "tdesktop.background");
+
+        // --------------------------------------------------------------------
+        // Buttons / labels / text --------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tbuttonInactive = makeColorRGB(fg, surface2, false);
+        final CellAttributes tbuttonActive = makeColorRGB(bg, cyan, true);
+        final CellAttributes tbuttonDisabled = makeColorRGB(fgMuted, surface2, false);
+        final CellAttributes tbuttonMnemonic = makeColorRGB(yellow, surface2, true);
+        final CellAttributes tbuttonPulse = makeColorRGB(pink, surface2, true);
+        setColors(tbuttonInactive, "tbutton.inactive");
+        setColors(tbuttonActive, "tbutton.active");
+        setColors(tbuttonDisabled, "tbutton.disabled");
+        setColors(tbuttonMnemonic, "tbutton.mnemonic", "tbutton.mnemonic.highlighted");
+        setColors(tbuttonPulse, "tbutton.mnemonic.pulse", "tbutton.pulse");
+
+        final CellAttributes tlabel = makeColorRGB(fg, bg, true);
+        final CellAttributes tlabelMnemonic = makeColorRGB(pink, bg, true);
+        setColors(tlabel, "tlabel");
+        setColors(tlabelMnemonic, "tlabel.mnemonic");
+
+        final CellAttributes ttext = makeColorRGB(fg, bg, false);
+        setColors(ttext, "ttext");
+
+        // --------------------------------------------------------------------
+        // Fields --------------------------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tfieldInactive = makeColorRGB(fg, surface2, false);
+        final CellAttributes tfieldActive = makeColorRGB(fg, surface, false);
+        setColors(tfieldInactive, "tfield.inactive");
+        setColors(tfieldActive, "tfield.active");
+
+        final CellAttributes tfieldPulse = new CellAttributes();
+        // Just a small bit of amber.
+        tfieldPulse.setForeColorRGB(0x8A610D);
+        setColors(tfieldPulse, "tfield.pulse");
+
+        // --------------------------------------------------------------------
+        // Checkboxes / radio --------------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tcheckboxInactive = makeColorRGB(fg, bg, false);
+        final CellAttributes tcheckboxActive = makeColorRGB(bg, cyan, true);
+        final CellAttributes tcheckboxMnemonic = makeColorRGB(pink, bg, true);
+        final CellAttributes tcheckboxMnemonicHighlighted = makeColorRGB(bg, pink, true);
+        setColors(tcheckboxInactive, "tcheckbox.inactive");
+        setColors(tcheckboxActive, "tcheckbox.active");
+        setColors(tcheckboxMnemonic, "tcheckbox.mnemonic");
+        setColors(tcheckboxMnemonicHighlighted, "tcheckbox.mnemonic.highlighted");
+
+        final CellAttributes tcheckboxPulse = new CellAttributes();
+        // Just a small bit of amber.
+        tcheckboxPulse.setForeColorRGB(0x8A610D);
+        setColors(tcheckboxPulse, "tcheckbox.pulse");
+
+        final CellAttributes tradiobuttonInactive = makeColorRGB(fg, bg, false);
+        final CellAttributes tradiobuttonActive = makeColorRGB(bg, cyan, true);
+        final CellAttributes tradiobuttonMnemonic = makeColorRGB(pink, bg, true);
+        final CellAttributes tradiobuttonMnemonicHighlighted = makeColorRGB(bg, pink, true);
+        setColors(tradiobuttonInactive, "tradiobutton.inactive");
+        setColors(tradiobuttonActive, "tradiobutton.active");
+        setColors(tradiobuttonMnemonic, "tradiobutton.mnemonic");
+        setColors(tradiobuttonMnemonicHighlighted, "tradiobutton.mnemonic.highlighted");
+
+        final CellAttributes tradiobuttonPulse = new CellAttributes();
+        // Just a small bit of amber.
+        tradiobuttonPulse.setForeColorRGB(0x8A610D);
+        setColors(tradiobuttonPulse, "tradiobutton.pulse");
+
+        final CellAttributes tradiogroupInactive = makeColorRGB(fg, bg, false);
+        final CellAttributes tradiogroupActive = makeColorRGB(fg, bg, true);
+        setColors(tradiogroupInactive, "tradiogroup.inactive");
+        setColors(tradiogroupActive, "tradiogroup.active");
+
+        // --------------------------------------------------------------------
+        // Combo / spinner / calendar -----------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tcomboboxInactive = makeColorRGB(fg, surface2, false);
+        final CellAttributes tcomboboxActive = makeColorRGB(fg, surface, false);
+        setColors(tcomboboxInactive, "tcombobox.inactive");
+        setColors(tcomboboxActive, "tcombobox.active");
+
+        final CellAttributes tspinnerInactive = makeColorRGB(fg, surface2, false);
+        final CellAttributes tspinnerActive = makeColorRGB(fg, surface, false);
+        setColors(tspinnerInactive, "tspinner.inactive");
+        setColors(tspinnerActive, "tspinner.active");
+
+        final CellAttributes tcalendarBase = makeColorRGB(fg, bg, false);
+        final CellAttributes tcalendarDaySelected = makeColorRGB(bg, cyan, true);
+        final CellAttributes tcalendarArrow = makeColorRGB(cyan, bg, true);
+        final CellAttributes tcalendarTitle = makeColorRGB(fg, bg, true);
+        setColors(tcalendarBase, "tcalendar.background", "tcalendar.day");
+        setColors(tcalendarDaySelected, "tcalendar.day.selected");
+        setColors(tcalendarArrow, "tcalendar.arrow");
+        setColors(tcalendarTitle, "tcalendar.title");
+
+        // --------------------------------------------------------------------
+        // Panels / split panes ------------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tpanelBorder = makeColorRGB(fgMuted, bg, false);
+        setColors(tpanelBorder, "tpanel.border");
+
+        final CellAttributes tsplitpane = makeColorRGB(fgMuted, bg, false);
+        setColors(tsplitpane, "tsplitpane");
+
+        // --------------------------------------------------------------------
+        // Menus / progress / scrollers ---------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tmenu = makeColorRGB(fg, surface2, false);
+        final CellAttributes tmenuHighlighted = makeColorRGB(bg, cyan, true);
+        final CellAttributes tmenuMnemonic = makeColorRGB(pink, surface2, true);
+        final CellAttributes tmenuMnemonicHighlighted = makeColorRGB(bg, cyan, true);
+        final CellAttributes tmenuDisabled = makeColorRGB(fgMuted, surface2, false);
+        setColors(tmenu, "tmenu");
+        setColors(tmenuHighlighted, "tmenu.highlighted");
+        setColors(tmenuMnemonic, "tmenu.mnemonic");
+        setColors(tmenuMnemonicHighlighted, "tmenu.mnemonic.highlighted");
+        setColors(tmenuDisabled, "tmenu.disabled");
+
+        final CellAttributes tprogressbarComplete = makeColorRGB(bg, cyan, true);
+        final CellAttributes tprogressbarIncomplete = makeColorRGB(fgMuted, surface2, false);
+        setColors(tprogressbarComplete, "tprogressbar.complete");
+        setColors(tprogressbarIncomplete, "tprogressbar.incomplete");
+
+        final CellAttributes tscrollerBar = makeColorRGB(fgMuted, bg, false);
+        final CellAttributes tscrollerArrows = makeColorRGB(cyan, bg, true);
+        setColors(tscrollerBar, "tscroller.bar");
+        setColors(tscrollerArrows, "tscroller.arrows");
+
+        // --------------------------------------------------------------------
+        // Tree view / list ----------------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes ttreeview = makeColorRGB(fg, bg, false);
+        final CellAttributes ttreeviewExpand = makeColorRGB(green, bg, true);
+        final CellAttributes ttreeviewSelected = makeColorRGB(bg, cyan, true);
+        final CellAttributes ttreeviewUnreadable = makeColorRGB(red, bg, true);
+        final CellAttributes ttreeviewInactive = makeColorRGB(fgMuted, bg, false);
+        final CellAttributes ttreeviewSelectedInactive = makeColorRGB(bg, fgMuted, false);
+        setColors(ttreeview, "ttreeview");
+        setColors(ttreeviewExpand, "ttreeview.expandbutton");
+        setColors(ttreeviewSelected, "ttreeview.selected");
+        setColors(ttreeviewUnreadable, "ttreeview.unreadable");
+        setColors(ttreeviewInactive, "ttreeview.inactive");
+        setColors(ttreeviewSelectedInactive, "ttreeview.selected.inactive");
+
+        final CellAttributes tlist = makeColorRGB(fg, bg, false);
+        final CellAttributes tlistSelected = makeColorRGB(bg, cyan, true);
+        final CellAttributes tlistSelectedInactive = makeColorRGB(bg, fgMuted, false);
+        setColors(tlist, "tlist", "tlist.inactive");
+        setColors(tlistSelected, "tlist.selected", "tlist.unreadable");
+        setColors(tlistSelectedInactive, "tlist.selected.inactive");
+
+        // --------------------------------------------------------------------
+        // Status bar / editor / table ----------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes tstatusbarText = makeColorRGB(fg, surface2, false);
+        final CellAttributes tstatusbarButton = makeColorRGB(cyan, surface2, true);
+        final CellAttributes tstatusbarSelected = makeColorRGB(bg, cyan, true);
+        setColors(tstatusbarText, "tstatusbar.text");
+        setColors(tstatusbarButton, "tstatusbar.button");
+        setColors(tstatusbarSelected, "tstatusbar.selected");
+
+        final CellAttributes teditor = makeColorRGB(fg, bg, false);
+        final CellAttributes teditorSelected = makeColorRGB(bg, cyan, true);
+        final CellAttributes teditorMargin = makeColorRGB(fgMuted, bg, false);
+        setColors(teditor, "teditor");
+        setColors(teditorSelected, "teditor.selected");
+        setColors(teditorMargin, "teditor.margin");
+
+        final CellAttributes ttableInactive = makeColorRGB(fg, bg, false);
+        final CellAttributes ttableActive = makeColorRGB(fg, bg, false);
+        final CellAttributes ttableSelected = makeColorRGB(bg, cyan, true);
+        final CellAttributes ttableLabel = makeColorRGB(fgMuted, bg, false);
+        final CellAttributes ttableLabelSelected = makeColorRGB(fg, bg, true);
+        final CellAttributes ttableBorder = makeColorRGB(fgMuted, bg, false);
+        setColors(ttableInactive, "ttable.inactive");
+        setColors(ttableActive, "ttable.active");
+        setColors(ttableSelected, "ttable.selected");
+        setColors(ttableLabel, "ttable.label");
+        setColors(ttableLabelSelected, "ttable.label.selected");
+        setColors(ttableBorder, "ttable.border");
+
+        // --------------------------------------------------------------------
+        // Help window ---------------------------------------------------------
+        // --------------------------------------------------------------------
+
+        final CellAttributes thelpwindowBorder = makeColorRGB(cyan, surface2, true);
+        final CellAttributes thelpwindowBackground = makeColorRGB(fg, surface2, false);
+        final CellAttributes thelpwindowText = makeColorRGB(fg, bg, false);
+        final CellAttributes thelpwindowLink = makeColorRGB(yellow, bg, true);
+        final CellAttributes thelpwindowLinkActive = makeColorRGB(bg, cyan, true);
+        setColors(thelpwindowBorder, "thelpwindow.windowmove", "thelpwindow.border");
+        setColors(thelpwindowBackground, "thelpwindow.background");
+        setColors(thelpwindowText, "thelpwindow.text");
+        setColors(thelpwindowLink, "thelpwindow.link");
+        setColors(thelpwindowLinkActive, "thelpwindow.link.active");
     }
 
     /**
@@ -1412,6 +1900,10 @@ public class ColorTheme {
     @Override
     public String toString() {
         return colors.toString();
+    }
+
+    public boolean buttonShadow() {
+        return false;
     }
 
 }
